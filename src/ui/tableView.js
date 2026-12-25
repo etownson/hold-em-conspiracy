@@ -1,9 +1,19 @@
 import { ARCHETYPES } from '../ai/archetypes.js';
 import {
+  CONSPIRACY_COACH_SYSTEM_PROMPT,
+  buildAnalystContext,
+  formatContextBriefing,
+  generateOfflineAnalysis,
+  parseStreamingContent,
+} from '../ai/analyst.js';
+import {
   generateOpponentBanter,
   getBanterPacing,
+  getLLMConnectionLabel,
   isBanterEnabled,
+  isLLMConfigured,
   loadLLMSettings,
+  streamLLMChatCompletion,
 } from '../ai/banter.js';
 import { decideAIAction } from '../ai/decision.js';
 import { TableHUD } from '../ai/hud.js';
@@ -116,6 +126,12 @@ export class TableView {
     this.banterAbortController = null;
     this.lastBanterError = null;
     this.greetingSent = Boolean(restoredSession?.greetingSent);
+
+    // AI Conspiracy Coach state (shares the exact same LLM settings as Opponent Chat)
+    this.coachMessages = [];
+    this.coachLoading = false;
+    this.coachAbortController = null;
+    this.coachDraft = '';
 
     this.handNotices = [...(restoredSession?.handNotices || [])];
     this.pendingRaiseValue = null;
@@ -374,6 +390,10 @@ export class TableView {
     if (this.banterAbortController) {
       this.banterAbortController.abort();
       this.banterAbortController = null;
+    }
+    if (this.coachAbortController) {
+      this.coachAbortController.abort();
+      this.coachAbortController = null;
     }
     document.removeEventListener('keydown', this.keyHandler);
   }
@@ -1108,6 +1128,15 @@ export class TableView {
 
   render() {
     if (this.destroyed) return;
+    const activeEl = document.activeElement;
+    const restoreCoachFocus =
+      activeEl && activeEl.id === 'coach-input'
+        ? {
+            start: activeEl.selectionStart ?? this.coachDraft.length,
+            end: activeEl.selectionEnd ?? this.coachDraft.length,
+          }
+        : null;
+
     const state = this.getState();
     const snap = this.table.getSnapshot();
     const legal = this.getControllableLegalActions();
@@ -1419,16 +1448,17 @@ export class TableView {
             ${this.renderActionConsole(snap, legal)}
           </div>
 
-          <aside class="table-drawer ${this.drawerCollapsed ? 'collapsed' : ''}">
+          <aside class="table-drawer ${this.drawerCollapsed ? 'collapsed' : ''} ${this.drawerTab === 'coach' ? 'drawer-coach' : ''}">
             <div class="drawer-tabs">
               <button class="drawer-tab ${this.drawerTab === 'chat' ? 'active' : ''}" data-dtab="chat">
                 Chat${llmActive ? (this.unreadChatCount ? ` (${this.unreadChatCount})` : ' ●') : ''}
               </button>
+              <button class="drawer-tab ${this.drawerTab === 'coach' ? 'active' : ''}" data-dtab="coach">Coach</button>
               <button class="drawer-tab ${this.drawerTab === 'dossiers' ? 'active' : ''}" data-dtab="dossiers">Dossiers</button>
               <button class="drawer-tab ${this.drawerTab === 'log' ? 'active' : ''}" data-dtab="log">Log</button>
               <button class="drawer-tab ${this.drawerTab === 'info' ? 'active' : ''}" data-dtab="info">${this.isTournament ? 'Payouts' : 'Table'}</button>
             </div>
-            <div class="drawer-content" id="drawer-scroll-body">
+            <div class="drawer-content ${this.drawerTab === 'coach' ? 'drawer-content-coach' : ''}" id="drawer-scroll-body">
               ${this.renderDrawerContent(snap, tInfo)}
             </div>
           </aside>
@@ -1440,6 +1470,17 @@ export class TableView {
     const scrollEl = document.getElementById('drawer-scroll-body');
     if (scrollEl && (this.drawerTab === 'log' || this.drawerTab === 'chat')) {
       scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+    const coachScroll = document.getElementById('coach-messages');
+    if (coachScroll && this.drawerTab === 'coach') {
+      coachScroll.scrollTop = coachScroll.scrollHeight;
+    }
+    if (restoreCoachFocus) {
+      const inputEl = document.getElementById('coach-input');
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.setSelectionRange(restoreCoachFocus.start, restoreCoachFocus.end);
+      }
     }
   }
 
@@ -1658,6 +1699,10 @@ export class TableView {
       return this.renderChatTab();
     }
 
+    if (this.drawerTab === 'coach') {
+      return this.renderCoachTab(snap, tInfo);
+    }
+
     if (this.drawerTab === 'dossiers') {
       const rich = snap.seats.filter((s) => s && s.team === 'rich');
       const showHints = this.getState().settings.showArchetypeHints;
@@ -1799,11 +1844,11 @@ export class TableView {
         <div class="read-card" style="text-align:center;padding:18px 14px;gap:10px;">
           <strong style="font-size:13.5px;">Rich Opponent Banter is Off</strong>
           <div class="text-muted" style="font-size:12px;line-height:1.45;">
-            Opponent table talk is only enabled once you configure an <strong>OpenAI-compatible API</strong> (optional key) or <strong>OpenRouter</strong> (key required).
+            Configure one shared <strong>OpenAI-compatible API</strong> (optional key) or <strong>OpenRouter</strong> (key required) to power both rich opponent banter and the live <strong>AI Coach</strong>.
           </div>
           ${
             !this.isCoopPartner
-              ? `<button class="btn btn-ar btn-sm" id="btn-chat-llm-cta" style="align-self:center;">Configure LLM Now</button>`
+              ? `<button class="btn btn-ar btn-sm" id="btn-chat-llm-cta" style="align-self:center;">Configure Shared LLM</button>`
               : `<div class="text-muted" style="font-size:11px;">Ask the Host to configure an LLM to broadcast live billionaire banter.</div>`
           }
         </div>
@@ -1840,6 +1885,360 @@ export class TableView {
       ${errHTML}
       <div class="chat-feed">${feedHTML}</div>
     `;
+  }
+
+  getCoachConnectionBadge() {
+    if (!isLLMConfigured(this.llmSettings)) {
+      return { label: 'Offline Coach', tone: 'offline' };
+    }
+    return { label: getLLMConnectionLabel(this.llmSettings), tone: 'online' };
+  }
+
+  renderCoachMarkdown(text) {
+    const escaped = escapeHTML(text || '');
+    const lines = escaped.split('\n');
+    const htmlParts = [];
+    let inList = false;
+
+    const formatInline = (str) =>
+      str
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+        continue;
+      }
+      if (/^#{1,3}\s+/.test(line)) {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+        htmlParts.push(`<div class="coach-md-heading">${formatInline(line.replace(/^#{1,3}\s+/, ''))}</div>`);
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!inList) {
+          htmlParts.push('<ul class="coach-md-list">');
+          inList = true;
+        }
+        htmlParts.push(`<li>${formatInline(line.replace(/^[-*•]\s+/, ''))}</li>`);
+      } else {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+        htmlParts.push(`<p class="coach-md-p">${formatInline(line)}</p>`);
+      }
+    }
+    if (inList) htmlParts.push('</ul>');
+    return htmlParts.join('');
+  }
+
+  buildCurrentAnalystContext(snap = null, tInfo = null) {
+    const currentSnap = snap || this.table.getSnapshot();
+    const currentTInfo = tInfo !== null ? tInfo : this.tm ? this.tm.getTelemetry(this.table) : null;
+    const playMode = this.isCoopPartner ? 'coop_partner' : this.isCoopHost ? 'coop_host' : 'solo';
+
+    let actingPlayerId = null;
+    let legalActions = null;
+    if (currentSnap.inHand && currentSnap.actionSeat >= 0) {
+      const actor = currentSnap.seats[currentSnap.actionSeat];
+      if (actor && actor.team === 'conspiracy') {
+        actingPlayerId = actor.id;
+        legalActions = this.table.getLegalActions(actor.id);
+      }
+    }
+
+    return buildAnalystContext({
+      snapshot: currentSnap,
+      hud: this.hud,
+      event: this.event,
+      tournamentInfo: currentTInfo,
+      legalActions,
+      actingPlayerId,
+      myPlayerId: this.myPlayerId,
+      playMode,
+      isCash: this.isCash,
+      showArchetypeHints: Boolean(this.getState().settings.showArchetypeHints),
+      formatAmount: (amt) => this.fmt(amt),
+      formatMoney,
+    });
+  }
+
+  renderCoachTab(snap, tInfo) {
+    const ctx = this.buildCurrentAnalystContext(snap, tInfo);
+    const badge = this.getCoachConnectionBadge();
+
+    const heroCardsStr = ctx.hero?.cards?.length ? ctx.hero.cards.join('') : '—';
+    const partnerCardsStr = ctx.partner?.cards?.length ? ctx.partner.cards.join('') : '—';
+    const heroSummary = ctx.hero
+      ? `${ctx.hero.name} [${ctx.hero.position}] ${heroCardsStr}`
+      : 'No seat';
+    const partnerSummary = ctx.partner
+      ? `${ctx.partner.name} [${ctx.partner.position}${ctx.partner.folded ? ',F' : ''}] ${partnerCardsStr}`
+      : 'Partner out';
+
+    const ctxSummary = ctx.inHand
+      ? `H#${ctx.handNumber} ${ctx.street.toUpperCase()} · ${heroSummary} · AR ${partnerSummary}`
+      : `H#${ctx.handNumber} Done · ${heroSummary} · AR ${partnerSummary}`;
+
+    const quickPrompts = ctx.inHand
+      ? [
+          {
+            label: 'Analyze spot',
+            prompt:
+              'Analyze this spot for our team and recommend the best play for the acting conspirator (plus any partner coordination).',
+          },
+          {
+            label: 'AR intel',
+            prompt:
+              'Break down our 4-card AR glasses intel: dead outs, combined blockers, and which conspirator holds the stronger hand.',
+          },
+          {
+            label: 'Team play',
+            prompt:
+              'How should both conspirator seats coordinate (squeeze, trap, isolate, or stay out of each other’s way) against the rich opponents here?',
+          },
+          {
+            label: 'Pot odds',
+            prompt:
+              'Break down the pot odds, implied odds, and any bounty or Sweep ICM considerations here.',
+          },
+        ]
+      : [
+          {
+            label: 'Review hand',
+            prompt:
+              'Review how both conspirators played this hand and how we could extract more chips from the rich opponents.',
+          },
+          {
+            label: 'AR & position',
+            prompt: 'Explain how our AR card intel and seat positions affected this hand.',
+          },
+        ];
+
+    const messagesHTML =
+      this.coachMessages.length === 0
+        ? `
+          <div class="coach-empty">
+            <div class="coach-empty-title">AR Conspiracy Coach</div>
+            <p class="text-muted">Sees both conspirators’ AR hole cards (never hidden rich cards), dead outs, team blockers, and Sweep/Bounty math.</p>
+            <p class="text-muted" style="font-size:11px;">Uses the <strong>same LLM</strong> as Opponent Chat via <strong>⚙ LLM Setup</strong> (or instant Offline Coach when LLM is off).</p>
+          </div>`
+        : this.coachMessages
+            .map((m) => {
+              if (m.role === 'user') {
+                return `<div class="coach-msg coach-msg-user">${escapeHTML(m.text)}</div>`;
+              }
+              if (m.role === 'error') {
+                return `<div class="coach-msg coach-msg-error">${escapeHTML(m.text)}</div>`;
+              }
+              if (m.streaming) {
+                const bodyHTML = m.text
+                  ? this.renderCoachMarkdown(m.text)
+                  : `<span class="coach-msg-loading">${m.isThinking ? 'Thinking…' : 'Coach is analyzing…'}</span>`;
+                return `
+                  <div class="coach-msg coach-msg-assistant coach-msg-streaming">
+                    ${m.meta ? `<div class="coach-msg-meta" id="coach-streaming-meta">${escapeHTML(m.meta)}</div>` : ''}
+                    <div id="coach-streaming-body">${bodyHTML}</div>
+                  </div>`;
+              }
+              return `
+                <div class="coach-msg coach-msg-assistant">
+                  ${m.meta ? `<div class="coach-msg-meta">${escapeHTML(m.meta)}</div>` : ''}
+                  ${this.renderCoachMarkdown(m.text)}
+                </div>`;
+            })
+            .join('');
+
+    return `
+      <div class="coach-shell">
+        <div class="coach-header">
+          <span class="coach-status-pill coach-status-${badge.tone}" title="${escapeHTML(badge.label)}">
+            <span class="coach-status-dot"></span>
+            <span class="coach-status-text">${escapeHTML(badge.label)}</span>
+          </span>
+          <div class="coach-header-actions">
+            <button class="btn btn-sm coach-icon-btn" id="btn-coach-settings" title="Configure shared LLM for Opponent Chat & AI Coach">⚙ LLM Setup</button>
+            <button class="btn btn-sm coach-icon-btn" id="btn-coach-clear" title="Clear coach history" ${this.coachMessages.length === 0 || this.coachLoading ? 'disabled' : ''}>Clear</button>
+          </div>
+        </div>
+
+        <div class="coach-context-strip mono" title="${escapeHTML(ctxSummary)}">${escapeHTML(ctxSummary)}</div>
+
+        <div class="coach-quick-row">
+          ${quickPrompts
+            .map(
+              (qp) =>
+                `<button class="coach-chip" data-coach-prompt="${escapeHTML(qp.prompt)}" ${this.coachLoading ? 'disabled' : ''}>${escapeHTML(qp.label)}</button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="coach-messages" id="coach-messages">
+          ${messagesHTML}
+        </div>
+
+        <div class="coach-composer">
+          <textarea
+            id="coach-input"
+            class="coach-textarea"
+            rows="2"
+            placeholder="Ask about both hands, blockers, or team lines… (Enter to send)"
+            ${this.coachLoading ? 'disabled' : ''}
+          >${escapeHTML(this.coachDraft)}</textarea>
+          ${
+            this.coachLoading
+              ? `<button class="btn btn-danger btn-sm coach-send-btn" id="btn-coach-stop">Stop</button>`
+              : `<button class="btn btn-gold btn-sm coach-send-btn" id="btn-coach-send">Send</button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  async sendCoachPrompt(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text || this.coachLoading) return;
+
+    this.llmSettings = loadLLMSettings();
+    const ctx = this.buildCurrentAnalystContext();
+    this.coachDraft = '';
+    this.coachMessages.push({
+      role: 'user',
+      text,
+      handNumber: ctx.handNumber,
+      street: ctx.street,
+    });
+    this.coachLoading = true;
+    this.render();
+
+    if (!isLLMConfigured(this.llmSettings)) {
+      const reply = generateOfflineAnalysis(ctx, text);
+      this.coachMessages.push({
+        role: 'assistant',
+        text: reply,
+        handNumber: ctx.handNumber,
+        street: ctx.street,
+        meta: `Offline Coach · Hand #${ctx.handNumber}`,
+      });
+      this.coachLoading = false;
+      this.render();
+      return;
+    }
+
+    const s = this.llmSettings;
+    const streamingMsg = {
+      role: 'assistant',
+      text: '',
+      rawText: '',
+      isThinking: false,
+      streaming: true,
+      handNumber: ctx.handNumber,
+      street: ctx.street,
+      meta: `${String(s.model || 'AI').split('/').pop()} · Hand #${ctx.handNumber}`,
+    };
+    this.coachMessages.push(streamingMsg);
+    this.coachAbortController = new AbortController();
+    this.render();
+
+    const updateStreamingDOM = () => {
+      const bodyEl = document.getElementById('coach-streaming-body');
+      const metaEl = document.getElementById('coach-streaming-meta');
+      if (metaEl && streamingMsg.meta) {
+        metaEl.textContent = streamingMsg.meta;
+      }
+      if (bodyEl) {
+        bodyEl.innerHTML = streamingMsg.text
+          ? this.renderCoachMarkdown(streamingMsg.text)
+          : `<span class="coach-msg-loading">${streamingMsg.isThinking ? 'Thinking…' : 'Coach is analyzing…'}</span>`;
+      }
+      const scrollEl = document.getElementById('coach-messages');
+      if (scrollEl) {
+        scrollEl.scrollTop = scrollEl.scrollHeight;
+      }
+    };
+
+    try {
+      const briefing = formatContextBriefing(ctx);
+      const recentHistory = this.coachMessages
+        .filter((m) => !m.streaming && (m.role === 'user' || m.role === 'assistant') && m.handNumber === ctx.handNumber)
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.text }));
+
+      const apiMessages = [
+        {
+          role: 'system',
+          content: `${CONSPIRACY_COACH_SYSTEM_PROMPT}\n\n---\nCURRENT TABLE STATE:\n${briefing}`,
+        },
+        ...recentHistory,
+      ];
+
+      const maxTokens = s.coachMaxTokens === undefined ? 550 : Number(s.coachMaxTokens);
+
+      await streamLLMChatCompletion({
+        settings: s,
+        messages: apiMessages,
+        temperature: 0.35,
+        maxTokens: maxTokens > 0 ? maxTokens : null,
+        signal: this.coachAbortController.signal,
+        onDelta: ({ content, reasoning, model }) => {
+          if (model) {
+            streamingMsg.meta = `${String(model).split('/').pop()} · Hand #${ctx.handNumber}`;
+          }
+          if (reasoning) {
+            streamingMsg.isThinking = true;
+            updateStreamingDOM();
+          }
+          if (content) {
+            streamingMsg.rawText += content;
+            const parsed = parseStreamingContent(streamingMsg.rawText);
+            streamingMsg.text = parsed.visible;
+            streamingMsg.isThinking = parsed.isThinking;
+            updateStreamingDOM();
+          }
+        },
+      });
+
+      streamingMsg.streaming = false;
+      streamingMsg.isThinking = false;
+      if (!streamingMsg.text.trim()) {
+        this.coachMessages = this.coachMessages.filter((m) => m !== streamingMsg);
+        this.coachMessages.push({
+          role: 'error',
+          text: 'Model finished without emitting visible text (it may have hit max tokens during thinking). Try increasing AI Coach Response Length in ⚙ LLM Setup.',
+          handNumber: ctx.handNumber,
+          street: ctx.street,
+        });
+      }
+    } catch (err) {
+      streamingMsg.streaming = false;
+      streamingMsg.isThinking = false;
+      if (err?.name === 'AbortError') {
+        if (!streamingMsg.text.trim()) {
+          this.coachMessages = this.coachMessages.filter((m) => m !== streamingMsg);
+        } else {
+          streamingMsg.text += '\n\n*(stopped)*';
+        }
+      } else {
+        this.coachMessages = this.coachMessages.filter((m) => m !== streamingMsg);
+        this.coachMessages.push({
+          role: 'error',
+          text: `${err.message || 'Request failed'} — Open ⚙ LLM Setup to check your Base URL / Model / API Key, or disable the LLM to use Offline Coach.`,
+          handNumber: ctx.handNumber,
+          street: ctx.street,
+        });
+      }
+    } finally {
+      this.coachAbortController = null;
+      this.coachLoading = false;
+      if (!this.destroyed) this.render();
+    }
   }
 
   bindTableEvents(legal) {
@@ -1891,7 +2290,7 @@ export class TableView {
       });
     });
 
-    // LLM Settings from Chat tab
+    // Shared LLM Settings (used by both Chat tab and AI Coach tab)
     const openLLM = () => {
       const sample = this.table.getRichOpponents()[0] || null;
       openLLMSettingsModal(this.llmSettings, {
@@ -1905,6 +2304,36 @@ export class TableView {
     };
     document.getElementById('btn-chat-llm-setup')?.addEventListener('click', openLLM);
     document.getElementById('btn-chat-llm-cta')?.addEventListener('click', openLLM);
+
+    // AI Conspiracy Coach tab events
+    if (this.drawerTab === 'coach') {
+      document.getElementById('btn-coach-settings')?.addEventListener('click', openLLM);
+      document.getElementById('btn-coach-clear')?.addEventListener('click', () => {
+        this.coachMessages = [];
+        this.render();
+      });
+      this.rootEl.querySelectorAll('[data-coach-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.sendCoachPrompt(btn.dataset.coachPrompt);
+        });
+      });
+      const coachInput = document.getElementById('coach-input');
+      coachInput?.addEventListener('input', () => {
+        this.coachDraft = coachInput.value;
+      });
+      coachInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          this.sendCoachPrompt(coachInput.value);
+        }
+      });
+      document.getElementById('btn-coach-send')?.addEventListener('click', () => {
+        this.sendCoachPrompt(coachInput ? coachInput.value : this.coachDraft);
+      });
+      document.getElementById('btn-coach-stop')?.addEventListener('click', () => {
+        this.coachAbortController?.abort();
+      });
+    }
 
     // Rich Target Dossier clicks (on seat plates or drawer cards)
     this.rootEl.querySelectorAll('[data-dossier-id]').forEach((el) => {

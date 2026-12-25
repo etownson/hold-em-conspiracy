@@ -39,6 +39,13 @@ export const OPENAI_PRESETS = [
     model: 'local-model',
   },
   {
+    id: 'lan',
+    label: 'LAN Server',
+    provider: 'openai',
+    baseUrl: 'http://192.168.1.100:11434/v1',
+    model: 'llama3.1:8b',
+  },
+  {
     id: 'openrouter',
     label: 'OpenRouter',
     provider: 'openrouter',
@@ -53,6 +60,7 @@ export const DEFAULT_LLM_SETTINGS = {
   model: 'gpt-4o-mini',
   apiKey: '',
   frequency: 'normal', // 'low' | 'normal' | 'chatty'
+  coachMaxTokens: 550, // 320 | 550 | 900 | 0 (unlimited)
 };
 
 export function normalizeBaseUrl(rawUrl) {
@@ -151,9 +159,13 @@ export function validateLLMSettings(settings) {
   return { ok: false, configured: false, error: 'Unknown LLM provider.' };
 }
 
-export function isBanterEnabled(settings) {
+export function isLLMConfigured(settings) {
   const res = validateLLMSettings(settings);
   return Boolean(res.ok && res.configured);
+}
+
+export function isBanterEnabled(settings) {
+  return isLLMConfigured(settings);
 }
 
 export function getEffectiveBaseUrl(settings) {
@@ -163,7 +175,22 @@ export function getEffectiveBaseUrl(settings) {
   return normalizeBaseUrl(settings.baseUrl);
 }
 
-function buildHeaders(settings) {
+export function getLLMConnectionLabel(settings) {
+  if (!isLLMConfigured(settings)) return 'Offline';
+  const modelShort = String(settings.model || 'model').trim().split('/').pop();
+  if (settings.provider === 'openrouter') {
+    return `OpenRouter · ${modelShort}`;
+  }
+  let host = settings.baseUrl || 'OpenAI';
+  try {
+    host = new URL(settings.baseUrl).host;
+  } catch {
+    // Keep raw string
+  }
+  return `${host} · ${modelShort}`;
+}
+
+export function buildLLMHeaders(settings) {
   const headers = {
     'Content-Type': 'application/json',
   };
@@ -178,6 +205,10 @@ function buildHeaders(settings) {
     headers['X-Title'] = 'Hold-em Conspiracy';
   }
   return headers;
+}
+
+function buildHeaders(settings) {
+  return buildLLMHeaders(settings);
 }
 
 /**
@@ -370,6 +401,124 @@ export async function generateOpponentBanter({
   const content = data?.choices?.[0]?.message?.content;
   const cleaned = cleanBanterOutput(content);
   return cleaned || null;
+}
+
+/**
+ * Stream a chat completion from the shared LLM provider (used by the AI Coach).
+ * Supports SSE streaming (`text/event-stream`) with automatic fallback to standard JSON responses.
+ */
+export async function streamLLMChatCompletion({
+  settings,
+  messages,
+  temperature = 0.35,
+  maxTokens = null,
+  signal = null,
+  fetchImpl = fetch,
+  onDelta = null,
+}) {
+  const check = validateLLMSettings(settings);
+  if (!check.ok || !check.configured) {
+    throw new Error(check.error || 'Configure an OpenAI-compatible API or OpenRouter in LLM Setup first.');
+  }
+
+  const baseUrl = getEffectiveBaseUrl(settings);
+  const model = String(settings.model || '').trim();
+  const payload = {
+    model,
+    messages,
+    temperature,
+    stream: true,
+  };
+  if (typeof maxTokens === 'number' && maxTokens > 0) {
+    payload.max_tokens = Math.round(maxTokens);
+  }
+
+  const res = await fetchImpl(`${baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: buildLLMHeaders(settings),
+    body: JSON.stringify(payload),
+    signal: signal || AbortSignal.timeout(90000),
+  });
+
+  if (!res.ok) {
+    const rawText = await res.text().catch(() => '');
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      // Non-JSON upstream error
+    }
+    const msg = data?.error?.message || data?.message || rawText.slice(0, 240) || `HTTP ${res.status}`;
+    throw new Error(`LLM error (${res.status}): ${msg}`);
+  }
+
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  let fullContent = '';
+  let resolvedModel = model;
+
+  if (contentType.includes('text/event-stream') && res.body) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) continue;
+        const payloadStr = line.slice(5).trim();
+        if (!payloadStr || payloadStr === '[DONE]') continue;
+
+        let chunk;
+        try {
+          chunk = JSON.parse(payloadStr);
+        } catch {
+          continue;
+        }
+        if (chunk.model) {
+          resolvedModel = chunk.model;
+        }
+        const delta = chunk.choices?.[0]?.delta;
+        if (!delta) continue;
+
+        const reasoningChunk = delta.reasoning_content || delta.reasoning || '';
+        const contentChunk = typeof delta.content === 'string' ? delta.content : '';
+        if (contentChunk) {
+          fullContent += contentChunk;
+        }
+        if ((reasoningChunk || contentChunk) && typeof onDelta === 'function') {
+          onDelta({
+            content: contentChunk,
+            reasoning: reasoningChunk,
+            model: resolvedModel,
+          });
+        }
+      }
+    }
+  } else {
+    const rawText = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      // Non-JSON response
+    }
+    if (data?.model) resolvedModel = data.model;
+    const reply = data?.choices?.[0]?.message?.content;
+    if (typeof reply === 'string' && reply) {
+      fullContent = reply;
+      if (typeof onDelta === 'function') {
+        onDelta({ content: reply, reasoning: '', model: resolvedModel });
+      }
+    }
+  }
+
+  return { content: fullContent, model: resolvedModel };
 }
 
 /**

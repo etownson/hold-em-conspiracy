@@ -15,7 +15,7 @@ A 5-seat No-Limit Texas Hold'em heist simulator where **you and a friend** share
   - **Solo**: Control both seats yourself with unmistakable active-seat highlighting.
   - **Co-op**: Create a 6-character room with a shareable invite link (`?room=CODE`) powered by a free-tier **Cloudflare Worker + SQLite Durable Object** (`worker/`), each seeing themselves at bottom-center while coordinating over your own voice chat.
 - **50 Procedurally-Traited Rich Opponents**: Generated through a 3-stage pipeline (randomized traits → aligned satirical bios → 50 bespoke painterly portrait avatars in `assets/opponents/`).
-- **Optional LLM Opponent Banter**: Disabled by default; supports any **OpenAI-compatible API** (optional API key — OpenAI, Ollama, LM Studio, LAN) or **OpenRouter** (API key required) directly from the browser. Rich opponents periodically trash-talk based on their bios, traits, and subtle-to-jarring banter intensity.
+- **Shared LLM Opponent Banter & AR AI Coach**: One LLM configuration powers both rich opponent table talk and the live **AI Conspiracy Coach** tab in the table drawer. Supports any **OpenAI-compatible API** (optional API key — OpenAI, Ollama, LM Studio, LAN) or **OpenRouter** (API key required) directly from the browser with live streaming. The AI Coach is tailored for Hold-em Conspiracy (4-card AR dead outs & blockers, shared bankroll, conspirators-only rake/survival awareness, 1st & 2nd Sweep ICM, and Bounty KO coverage) and includes an instant deterministic **Offline Coach** fallback when LLM is disabled.
 - **Anytime JSON Import / Export**: Export your full campaign and live mid-hand table state at any time (LLM API keys are stored separately and never exported).
 
 ## Quick Start (Local)

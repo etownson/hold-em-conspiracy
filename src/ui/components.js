@@ -255,7 +255,8 @@ export function downloadSaveFile(careerState, activeSession = null) {
 }
 
 /**
- * Shared LLM Opponent Banter Settings modal (accessible from both HQ and Table Chat).
+ * Shared LLM Settings modal powering BOTH Rich Opponent Chat (Banter) and AR AI Coach.
+ * Accessible from HQ, Table Chat tab, and Table Coach tab.
  */
 export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, onSave }) {
   const s = { ...DEFAULT_LLM_SETTINGS, ...(currentSettings || {}) };
@@ -266,9 +267,9 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
   ).join('');
 
   showModal({
-    title: 'Opponent Banter LLM Settings',
+    title: 'Shared LLM Settings (Chat & AI Coach)',
     subtitle:
-      'Rich opponents only chat when an LLM is configured. Keys stay strictly in local browser storage and are never exported in save files.',
+      'One LLM powers both Rich Opponent Banter and the AR Conspiracy AI Coach. Keys stay strictly in local browser storage and are never exported.',
     bodyHTML: `
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div class="form-field">
@@ -279,7 +280,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
         <div class="form-field">
           <label class="form-label" for="llm-provider">Provider</label>
           <select id="llm-provider" class="form-input">
-            <option value="disabled" ${s.provider === 'disabled' ? 'selected' : ''}>Disabled (No Opponent Chat)</option>
+            <option value="disabled" ${s.provider === 'disabled' ? 'selected' : ''}>Disabled (Opponent Chat Off · AI Coach Uses Offline Mode)</option>
             <option value="openai" ${s.provider === 'openai' ? 'selected' : ''}>OpenAI-Compatible API (API Key Optional — OpenAI, Ollama, LM Studio, LAN)</option>
             <option value="openrouter" ${s.provider === 'openrouter' ? 'selected' : ''}>OpenRouter (API Key Required)</option>
           </select>
@@ -289,7 +290,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
           <div class="form-field" id="llm-baseurl-wrap" style="${s.provider === 'openrouter' ? 'display:none;' : ''}">
             <label class="form-label" for="llm-baseurl">OpenAI-Compatible Base URL</label>
             <input id="llm-baseurl" class="form-input mono" type="url" value="${escapeHTML(s.baseUrl)}" placeholder="https://api.openai.com/v1 or http://localhost:11434/v1" />
-            <div class="form-hint">For local Ollama/LM Studio on GitHub Pages, make sure CORS is enabled (e.g. <code>OLLAMA_ORIGINS=*</code>).</div>
+            <div class="form-hint">For local Ollama/LM Studio in the browser, ensure CORS is enabled (e.g. <code>OLLAMA_ORIGINS=*</code>).</div>
           </div>
 
           <div class="form-field">
@@ -300,7 +301,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="llm-model">Model</label>
+            <label class="form-label" for="llm-model">Model (Used by Opponent Chat &amp; AI Coach)</label>
             <div style="display:flex;gap:6px;">
               <input id="llm-model" class="form-input mono" type="text" value="${escapeHTML(s.model)}" placeholder="gpt-4o-mini or google/gemini-2.5-flash" style="flex:1;" />
               <button type="button" class="btn btn-sm" id="llm-fetch-models">Fetch Models</button>
@@ -309,17 +310,29 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
             <div id="llm-fetch-status" class="form-hint"></div>
           </div>
 
-          <div class="form-field">
-            <label class="form-label" for="llm-freq">Banter Frequency</label>
-            <select id="llm-freq" class="form-input">
-              <option value="low" ${s.frequency === 'low' ? 'selected' : ''}>Low (Occasional digs every few hands)</option>
-              <option value="normal" ${!s.frequency || s.frequency === 'normal' ? 'selected' : ''}>Normal (Balanced periodic table talk)</option>
-              <option value="chatty" ${s.frequency === 'chatty' ? 'selected' : ''}>Chatty (Frequent obnoxious commentary)</option>
-            </select>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <div class="form-field">
+              <label class="form-label" for="llm-freq">Opponent Banter Frequency</label>
+              <select id="llm-freq" class="form-input">
+                <option value="low" ${s.frequency === 'low' ? 'selected' : ''}>Low (Occasional digs)</option>
+                <option value="normal" ${!s.frequency || s.frequency === 'normal' ? 'selected' : ''}>Normal (Balanced)</option>
+                <option value="chatty" ${s.frequency === 'chatty' ? 'selected' : ''}>Chatty (Frequent)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="llm-coach-tokens">AI Coach Response Length</label>
+              <select id="llm-coach-tokens" class="form-input">
+                <option value="320" ${Number(s.coachMaxTokens) === 320 ? 'selected' : ''}>Fast &amp; Concise (320 tokens)</option>
+                <option value="550" ${s.coachMaxTokens === undefined || Number(s.coachMaxTokens) === 550 ? 'selected' : ''}>Balanced (550 tokens)</option>
+                <option value="900" ${Number(s.coachMaxTokens) === 900 ? 'selected' : ''}>Detailed (900 tokens)</option>
+                <option value="0" ${Number(s.coachMaxTokens) === 0 ? 'selected' : ''}>Unlimited (provider default)</option>
+              </select>
+            </div>
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-ar" id="llm-test-btn">Test Banter Line</button>
+            <button type="button" class="btn btn-sm btn-ar" id="llm-test-btn">Test LLM Connection</button>
             <span id="llm-test-output" class="form-hint" style="flex:1;"></span>
           </div>
         </div>
@@ -329,7 +342,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
     `,
     footerHTML: `
       <button class="btn" id="llm-cancel">Cancel</button>
-      <button class="btn btn-gold" id="llm-save">Save LLM Settings</button>
+      <button class="btn btn-gold" id="llm-save">Save Shared LLM Settings</button>
     `,
     onMount: () => {
       const providerEl = document.getElementById('llm-provider');
@@ -340,6 +353,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
       const keyReqEl = document.getElementById('llm-key-req');
       const modelEl = document.getElementById('llm-model');
       const freqEl = document.getElementById('llm-freq');
+      const coachTokensEl = document.getElementById('llm-coach-tokens');
       const fetchBtn = document.getElementById('llm-fetch-models');
       const modelSelectEl = document.getElementById('llm-model-select');
       const fetchStatusEl = document.getElementById('llm-fetch-status');
@@ -353,6 +367,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
         model: modelEl.value.trim(),
         apiKey: apiKeyEl.value.trim(),
         frequency: freqEl.value || 'normal',
+        coachMaxTokens: Number(coachTokensEl?.value ?? 550),
       });
 
       const syncUI = () => {
@@ -458,7 +473,7 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
           testOutEl.textContent = `Failed: ${err.message}`;
         } finally {
           testBtn.disabled = false;
-          testBtn.textContent = 'Test Banter Line';
+          testBtn.textContent = 'Test LLM Connection';
         }
       });
 
@@ -475,8 +490,8 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
         closeModal();
         showToast(
           check.configured
-            ? `Opponent banter enabled (${draft.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI API'} · ${draft.model}).`
-            : 'Opponent banter disabled.',
+            ? `Shared LLM enabled for Opponent Chat & AI Coach (${draft.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI API'} · ${draft.model}).`
+            : 'Shared LLM disabled (Opponent Chat off · AI Coach in Offline mode).',
           'success'
         );
         if (onSave) onSave(draft);

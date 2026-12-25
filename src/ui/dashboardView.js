@@ -131,8 +131,8 @@ export class DashboardView {
 
           <div class="topbar-actions">
             <button class="btn btn-sm" id="btn-target-roster" title="Browse all 50 rich opponent bios & portraits">50 Targets</button>
-            <button class="btn btn-sm ${llmActive ? 'btn-toggle-ar active' : ''}" id="btn-llm-settings" title="Configure OpenAI or OpenRouter for opponent banter">
-              ${llmActive ? 'LLM Chat: ON' : 'LLM Chat: OFF'}
+            <button class="btn btn-sm ${llmActive ? 'btn-toggle-ar active' : ''}" id="btn-llm-settings" title="Configure shared OpenAI or OpenRouter LLM for Opponent Chat & AI Coach">
+              ${llmActive ? 'LLM: ON' : 'LLM: OFF'}
             </button>
             <button class="btn btn-sm" id="btn-export-save" title="Export game state as JSON at any time">Export</button>
             <button class="btn btn-sm" id="btn-import-save" ${isPartner ? 'disabled title="Only the Host can import a save in Co-op"' : 'title="Import saved game state JSON"'}>Import</button>
@@ -252,12 +252,12 @@ export class DashboardView {
             <div class="panel">
               <div class="llm-status-row">
                 <div>
-                  <h2 class="panel-title" style="margin-bottom:3px;">Opponent Banter (LLM)</h2>
+                  <h2 class="panel-title" style="margin-bottom:3px;">Shared LLM (Opponent Chat &amp; AI Coach)</h2>
                   <div class="text-muted" style="font-size:12px;">
                     ${
                       llmActive
-                        ? `<span class="status-dot online"></span>Active via <strong>${llmSettings.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI API'}</strong> (<span class="mono">${escapeHTML(llmSettings.model)}</span>)`
-                        : `<span class="status-dot"></span>Disabled — configure OpenAI or OpenRouter to hear the rich opponents talk.`
+                        ? `<span class="status-dot online"></span>Active via <strong>${llmSettings.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI API'}</strong> (<span class="mono">${escapeHTML(llmSettings.model)}</span>) — powers both table banter and AR Coach.`
+                        : `<span class="status-dot"></span>Disabled — Opponent Chat is off and AI Coach uses Offline mode. Configure one LLM for both.`
                     }
                   </div>
                 </div>
