@@ -1,0 +1,673 @@
+[
+  {
+    "id": "opp_01",
+    "traits": [
+      "yacht_victimhood",
+      "ai_messiah"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "vip_whale",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "British aristocratic",
+    "industry": "Private Equity"
+  },
+  {
+    "id": "opp_02",
+    "traits": [
+      "nepotism_denial",
+      "ai_messiah",
+      "lifelong_privilege"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "maniac",
+    "gender": "non-binary",
+    "ageRange": "40s",
+    "background": "Eastern European oligarch",
+    "industry": "Art & Auction Speculation"
+  },
+  {
+    "id": "opp_03",
+    "traits": [
+      "hyper_competitive",
+      "conspicuous_consumption"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "lag",
+    "gender": "woman",
+    "ageRange": "40s",
+    "background": "Eastern European oligarch",
+    "industry": "Private Equity"
+  },
+  {
+    "id": "opp_04",
+    "traits": [
+      "tax_haven_patriot",
+      "conspicuous_consumption"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "icm_shark",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "French Riviera",
+    "industry": "Private Equity"
+  },
+  {
+    "id": "opp_05",
+    "traits": [
+      "nepotism_denial",
+      "old_money_snob",
+      "tax_haven_patriot"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "tag",
+    "gender": "man",
+    "ageRange": "late 20s",
+    "background": "British aristocratic",
+    "industry": "Luxury Hospitality"
+  },
+  {
+    "id": "opp_06",
+    "traits": [
+      "conspicuous_consumption",
+      "nepotism_denial",
+      "union_buster"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "nit",
+    "gender": "non-binary",
+    "ageRange": "late 20s",
+    "background": "Eastern European oligarch",
+    "industry": "Venture Capital"
+  },
+  {
+    "id": "opp_07",
+    "traits": [
+      "performative_philanthropy",
+      "hyper_competitive",
+      "union_buster"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "trappy_limper",
+    "gender": "woman",
+    "ageRange": "40s",
+    "background": "French Riviera",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_08",
+    "traits": [
+      "biohacking_obsession",
+      "performative_philanthropy",
+      "old_money_snob"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "calling_station",
+    "gender": "man",
+    "ageRange": "60s",
+    "background": "Eastern European oligarch",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_09",
+    "traits": [
+      "tax_haven_patriot",
+      "grindset_toxicity"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "abc_reg",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Canadian finance",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_10",
+    "traits": [
+      "arrogant_ea",
+      "nepotism_denial"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "short_stack_ninja",
+    "gender": "non-binary",
+    "ageRange": "60s",
+    "background": "Latin American dynastic",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_11",
+    "traits": [
+      "arrogant_ea",
+      "nepotism_denial",
+      "pe_asset_stripper"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "vip_whale",
+    "gender": "woman",
+    "ageRange": "60s",
+    "background": "French Riviera",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_12",
+    "traits": [
+      "yacht_victimhood",
+      "old_money_snob"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "maniac",
+    "gender": "man",
+    "ageRange": "40s",
+    "background": "East Coast American",
+    "industry": "Private Equity"
+  },
+  {
+    "id": "opp_13",
+    "traits": [
+      "union_buster",
+      "old_money_snob"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "lag",
+    "gender": "woman",
+    "ageRange": "30s",
+    "background": "Singaporean",
+    "industry": "Crypto Exchange"
+  },
+  {
+    "id": "opp_14",
+    "traits": [
+      "performative_philanthropy",
+      "union_buster",
+      "ai_messiah"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "icm_shark",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "Silicon Valley American",
+    "industry": "Wellness Cult Brand"
+  },
+  {
+    "id": "opp_15",
+    "traits": [
+      "nepotism_denial",
+      "yacht_victimhood",
+      "self_serving_libertarian"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "tag",
+    "gender": "man",
+    "ageRange": "30s",
+    "background": "Italian industrialist",
+    "industry": "AI Foundation Model Startup"
+  },
+  {
+    "id": "opp_16",
+    "traits": [
+      "tax_haven_patriot",
+      "union_buster",
+      "self_serving_libertarian"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "nit",
+    "gender": "woman",
+    "ageRange": "50s",
+    "background": "Latin American dynastic",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_17",
+    "traits": [
+      "biohacking_obsession",
+      "ai_messiah"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "trappy_limper",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "South Asian diasporic",
+    "industry": "AI Foundation Model Startup"
+  },
+  {
+    "id": "opp_18",
+    "traits": [
+      "grindset_toxicity",
+      "self_serving_libertarian"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "calling_station",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "East Asian American",
+    "industry": "Private Healthcare Chain"
+  },
+  {
+    "id": "opp_19",
+    "traits": [
+      "lifelong_privilege",
+      "arrogant_ea"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "abc_reg",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "Middle Eastern sovereign",
+    "industry": "Oil & Commodities"
+  },
+  {
+    "id": "opp_20",
+    "traits": [
+      "nepotism_denial",
+      "sociopathic_narcissism"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "short_stack_ninja",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Italian industrialist",
+    "industry": "Private Healthcare Chain"
+  },
+  {
+    "id": "opp_21",
+    "traits": [
+      "yacht_victimhood",
+      "tax_haven_patriot"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "vip_whale",
+    "gender": "woman",
+    "ageRange": "30s",
+    "background": "Silicon Valley American",
+    "industry": "Wellness Cult Brand"
+  },
+  {
+    "id": "opp_22",
+    "traits": [
+      "crypto_evangelist",
+      "zero_empathy"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "maniac",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Scandinavian",
+    "industry": "Art & Auction Speculation"
+  },
+  {
+    "id": "opp_23",
+    "traits": [
+      "biohacking_obsession",
+      "self_serving_libertarian",
+      "conspicuous_consumption"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "lag",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "Canadian finance",
+    "industry": "AI Foundation Model Startup"
+  },
+  {
+    "id": "opp_24",
+    "traits": [
+      "old_money_snob",
+      "pe_asset_stripper"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "icm_shark",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "Canadian finance",
+    "industry": "Venture Capital"
+  },
+  {
+    "id": "opp_25",
+    "traits": [
+      "old_money_snob",
+      "union_buster",
+      "yacht_victimhood"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "tag",
+    "gender": "woman",
+    "ageRange": "50s",
+    "background": "Italian industrialist",
+    "industry": "Art & Auction Speculation"
+  },
+  {
+    "id": "opp_26",
+    "traits": [
+      "performative_philanthropy",
+      "arrogant_ea"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "nit",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "Singaporean",
+    "industry": "Art & Auction Speculation"
+  },
+  {
+    "id": "opp_27",
+    "traits": [
+      "ai_messiah",
+      "old_money_snob",
+      "union_buster"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "trappy_limper",
+    "gender": "woman",
+    "ageRange": "50s",
+    "background": "Silicon Valley American",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_28",
+    "traits": [
+      "grindset_toxicity",
+      "conspicuous_consumption",
+      "yacht_victimhood"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "calling_station",
+    "gender": "man",
+    "ageRange": "30s",
+    "background": "Singaporean",
+    "industry": "Social Media Algorithms"
+  },
+  {
+    "id": "opp_29",
+    "traits": [
+      "performative_philanthropy",
+      "yacht_victimhood"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "abc_reg",
+    "gender": "non-binary",
+    "ageRange": "40s",
+    "background": "Latin American dynastic",
+    "industry": "Art & Auction Speculation"
+  },
+  {
+    "id": "opp_30",
+    "traits": [
+      "old_money_snob",
+      "pe_asset_stripper",
+      "arrogant_ea"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "short_stack_ninja",
+    "gender": "woman",
+    "ageRange": "50s",
+    "background": "East Coast American",
+    "industry": "AI Foundation Model Startup"
+  },
+  {
+    "id": "opp_31",
+    "traits": [
+      "conspicuous_consumption",
+      "pe_asset_stripper",
+      "grindset_toxicity"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "vip_whale",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Latin American dynastic",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_32",
+    "traits": [
+      "lifelong_privilege",
+      "hyper_competitive"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "maniac",
+    "gender": "woman",
+    "ageRange": "50s",
+    "background": "Italian industrialist",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_33",
+    "traits": [
+      "nepotism_denial",
+      "arrogant_ea"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "lag",
+    "gender": "man",
+    "ageRange": "late 20s",
+    "background": "East Coast American",
+    "industry": "Luxury Hospitality"
+  },
+  {
+    "id": "opp_34",
+    "traits": [
+      "pe_asset_stripper",
+      "yacht_victimhood"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "icm_shark",
+    "gender": "man",
+    "ageRange": "60s",
+    "background": "Eastern European oligarch",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_35",
+    "traits": [
+      "nepotism_denial",
+      "lifelong_privilege"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "tag",
+    "gender": "man",
+    "ageRange": "30s",
+    "background": "East Asian American",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_36",
+    "traits": [
+      "conspicuous_consumption",
+      "tax_haven_patriot"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "nit",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "British aristocratic",
+    "industry": "Defense Tech"
+  },
+  {
+    "id": "opp_37",
+    "traits": [
+      "conspicuous_consumption",
+      "performative_philanthropy",
+      "grindset_toxicity"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "trappy_limper",
+    "gender": "man",
+    "ageRange": "40s",
+    "background": "Swiss-German",
+    "industry": "Pharma Pricing"
+  },
+  {
+    "id": "opp_38",
+    "traits": [
+      "union_buster",
+      "tax_haven_patriot"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "calling_station",
+    "gender": "woman",
+    "ageRange": "40s",
+    "background": "French Riviera",
+    "industry": "Commercial Aviation / Jets"
+  },
+  {
+    "id": "opp_39",
+    "traits": [
+      "conspicuous_consumption",
+      "self_serving_libertarian",
+      "old_money_snob"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "abc_reg",
+    "gender": "man",
+    "ageRange": "30s",
+    "background": "East Asian American",
+    "industry": "Longevity Biohacking"
+  },
+  {
+    "id": "opp_40",
+    "traits": [
+      "old_money_snob",
+      "union_buster"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "short_stack_ninja",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "Italian industrialist",
+    "industry": "Commercial Aviation / Jets"
+  },
+  {
+    "id": "opp_41",
+    "traits": [
+      "sociopathic_narcissism",
+      "nepotism_denial",
+      "grindset_toxicity"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "vip_whale",
+    "gender": "man",
+    "ageRange": "40s",
+    "background": "Middle Eastern sovereign",
+    "industry": "Social Media Algorithms"
+  },
+  {
+    "id": "opp_42",
+    "traits": [
+      "biohacking_obsession",
+      "nepotism_denial",
+      "sociopathic_narcissism"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "maniac",
+    "gender": "woman",
+    "ageRange": "late 20s",
+    "background": "Swiss-German",
+    "industry": "Social Media Algorithms"
+  },
+  {
+    "id": "opp_43",
+    "traits": [
+      "sociopathic_narcissism",
+      "self_serving_libertarian"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "lag",
+    "gender": "man",
+    "ageRange": "late 20s",
+    "background": "Latin American dynastic",
+    "industry": "Heritage Shipping Dynasty"
+  },
+  {
+    "id": "opp_44",
+    "traits": [
+      "performative_philanthropy",
+      "conspicuous_consumption"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "icm_shark",
+    "gender": "woman",
+    "ageRange": "30s",
+    "background": "Australian mining",
+    "industry": "Oil & Commodities"
+  },
+  {
+    "id": "opp_45",
+    "traits": [
+      "grindset_toxicity",
+      "union_buster"
+    ],
+    "banterIntensity": "jarring",
+    "archetypeId": "tag",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Scandinavian",
+    "industry": "Defense Tech"
+  },
+  {
+    "id": "opp_46",
+    "traits": [
+      "yacht_victimhood",
+      "biohacking_obsession"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "nit",
+    "gender": "man",
+    "ageRange": "late 20s",
+    "background": "Singaporean",
+    "industry": "Commercial Real Estate"
+  },
+  {
+    "id": "opp_47",
+    "traits": [
+      "biohacking_obsession",
+      "old_money_snob"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "trappy_limper",
+    "gender": "woman",
+    "ageRange": "70s",
+    "background": "Silicon Valley American",
+    "industry": "Heritage Shipping Dynasty"
+  },
+  {
+    "id": "opp_48",
+    "traits": [
+      "hyper_competitive",
+      "nepotism_denial",
+      "zero_empathy"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "calling_station",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "Eastern European oligarch",
+    "industry": "Hedge Fund Quant"
+  },
+  {
+    "id": "opp_49",
+    "traits": [
+      "grindset_toxicity",
+      "crypto_evangelist",
+      "old_money_snob"
+    ],
+    "banterIntensity": "subtle",
+    "archetypeId": "abc_reg",
+    "gender": "woman",
+    "ageRange": "30s",
+    "background": "Silicon Valley American",
+    "industry": "Wellness Cult Brand"
+  },
+  {
+    "id": "opp_50",
+    "traits": [
+      "tax_haven_patriot",
+      "crypto_evangelist"
+    ],
+    "banterIntensity": "pointed",
+    "archetypeId": "short_stack_ninja",
+    "gender": "man",
+    "ageRange": "50s",
+    "background": "British aristocratic",
+    "industry": "Commercial Real Estate"
+  }
+]

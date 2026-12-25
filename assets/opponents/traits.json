@@ -1,0 +1,110 @@
+[
+  {
+    "id": "hyper_competitive",
+    "label": "Hyper-Competitiveness",
+    "short": "Hyper-Competitive",
+    "description": "Treats every social interaction, charity auction, and $50 pot like a hostile corporate takeover."
+  },
+  {
+    "id": "lifelong_privilege",
+    "label": "Life-Long Privilege",
+    "short": "Lifelong Privilege",
+    "description": "Born on third base, convinced they invented baseball, genuinely baffled by the concept of rent."
+  },
+  {
+    "id": "arrogant_ea",
+    "label": "Arrogant Effective Altruism",
+    "short": "Effective Altruist",
+    "description": "Justifies hoarding obscene wealth today via spreadsheet math about hypothetical trillion-year space civilizations."
+  },
+  {
+    "id": "zero_empathy",
+    "label": "Severely Lacking Empathy",
+    "short": "Zero Empathy",
+    "description": "Views layoffs, eviction notices, and human suffering as tidy operational efficiencies."
+  },
+  {
+    "id": "self_serving_libertarian",
+    "label": "Self-Serving Libertarianism",
+    "short": "Libertarian",
+    "description": "Demands zero taxes and total deregulation while quietly collecting massive government subsidies and bailouts."
+  },
+  {
+    "id": "sociopathic_narcissism",
+    "label": "Sociopathic Narcissism",
+    "short": "Narcissist",
+    "description": "Genuinely believes they are the main character of human history and everyone else is unpaid supporting cast."
+  },
+  {
+    "id": "nepotism_denial",
+    "label": "Nepotism Denial",
+    "short": "Self-Made Myth",
+    "description": "Started with a 'modest' $12M family loan and lectures waitstaff about waking up at 4 AM."
+  },
+  {
+    "id": "crypto_evangelist",
+    "label": "Crypto Grift Evangelism",
+    "short": "Crypto Grifter",
+    "description": "Pumps three collapsed tokens while blaming retail bagholders for 'lacking conviction'."
+  },
+  {
+    "id": "biohacking_obsession",
+    "label": "Biohacking Obsession",
+    "short": "Biohacker",
+    "description": "Spends $2M a year on blood plasma, cold plunges, and supplements to live to 180 and compound interest forever."
+  },
+  {
+    "id": "grindset_toxicity",
+    "label": "Grindset Toxicity",
+    "short": "Toxic Grindset",
+    "description": "Brags about answering emails from their child's birth and calls paid sick leave 'cultural rot'."
+  },
+  {
+    "id": "performative_philanthropy",
+    "label": "Performative Philanthropy",
+    "short": "Tax-Writeoff Donor",
+    "description": "Flies a private jet to climate galas and names hospital wings after themselves for the tax deduction."
+  },
+  {
+    "id": "union_buster",
+    "label": "Union-Busting Zealotry",
+    "short": "Union Buster",
+    "description": "Calls employees 'family' right before hiring consultants to crush any talk of overtime pay."
+  },
+  {
+    "id": "ai_messiah",
+    "label": "AI Messiah Complex",
+    "short": "AI Messiah",
+    "description": "Claims their chatbot will save humanity while quietly automating away 40,000 jobs before lunch."
+  },
+  {
+    "id": "old_money_snob",
+    "label": "Old-Money Snobbery",
+    "short": "Old Money Snob",
+    "description": "Looks down on 'new tech money' with centuries-old disdain and judges people by their prep school."
+  },
+  {
+    "id": "yacht_victimhood",
+    "label": "Yacht-Class Victimhood",
+    "short": "Billionaire Victim",
+    "description": "Compares capital-gains taxes to medieval persecution from the helipad of a 280-foot superyacht."
+  },
+  {
+    "id": "conspicuous_consumption",
+    "label": "Conspicuous Consumption",
+    "short": "Ultra-Flashy",
+    "description": "Buys gold-leaf steaks, rare watches, and extinct fossils purely so strangers know they can."
+  },
+  {
+    "id": "pe_asset_stripper",
+    "label": "Private-Equity Asset Stripping",
+    "short": "Asset Stripper",
+    "description": "Buys beloved local businesses with borrowed money, loads them with debt, and pockets management fees."
+  },
+  {
+    "id": "tax_haven_patriot",
+    "label": "Tax-Haven Patriotism",
+    "short": "Offshore Patriot",
+    "description": "Waves flags at donor dinners while keeping every asset in Cayman, Monaco, and Delaware shell LLCs."
+  }
+]

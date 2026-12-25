@@ -1,0 +1,10 @@
+{
+  "name": "hold-em-conspiracy",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Hold-em Conspiracy — 5-seat co-op & solo No-Limit Texas Hold'em heist with AR glasses against obnoxious billionaires",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
