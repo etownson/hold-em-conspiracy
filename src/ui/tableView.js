@@ -1865,7 +1865,6 @@ export class TableView {
               <div class="chat-msg-body">
                 <div class="chat-msg-head">
                   <span class="chat-msg-name">${escapeHTML(m.name)}</span>
-                  <span class="intensity-pill intensity-${m.banterIntensity || 'pointed'}">${escapeHTML(m.banterIntensity || '')}</span>
                 </div>
                 <div class="chat-msg-text">“${escapeHTML(m.text)}”</div>
                 <div class="text-muted" style="font-size:10px;margin-top:3px;">Hand #${m.handNumber || 1} · ${escapeHTML(m.timestamp || '')}</div>
