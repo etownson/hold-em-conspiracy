@@ -310,7 +310,7 @@ export function buildBanterMessages({
 
   const systemPrompt = [
     `You are roleplaying an obnoxious ultra-wealthy poker player in a satirical game called "Hold-em Conspiracy".`,
-    `Character: ${speaker.name} — ${speaker.title} (Net Worth: ${speaker.netWorthLabel}).`,
+    `Character: ${speaker.name} — ${speaker.title}.`,
     `Bio: ${speaker.bio}`,
     `Defining Traits:\n${traitLines.join('\n')}`,
     intensityRule,

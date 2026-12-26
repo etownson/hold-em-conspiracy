@@ -99,6 +99,8 @@ test('Banter prompt reflects character traits/bio and cleans reasoning tags & qu
   assert.equal(msgs.length, 2);
   assert.ok(msgs[0].content.includes(speaker.name));
   assert.ok(msgs[0].content.includes(speaker.bio));
+  assert.ok(!msgs[0].content.includes('Net Worth'), 'Banter prompt should not include net worth');
+  assert.ok(!msgs[0].content.includes(speaker.netWorthLabel), 'Banter prompt should not include netWorthLabel');
 
   const cleaned = cleanBanterOutput('<think>hmm let me be snobby</think> "Honestly, $500 is tip money for my sommelier."');
   assert.equal(cleaned, 'Honestly, $500 is tip money for my sommelier.');

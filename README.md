@@ -39,7 +39,7 @@ npm test
 - **`R`** — Bet / Raise
 - **`A`** — All-In
 - **`Space`** — Deal next hand
-- Click any rich opponent's seat plate to inspect their **Target Dossier** (bio, traits, net worth, live HUD).
+- Click any rich opponent's seat plate to inspect their **Target Dossier** (bio, traits, live HUD).
 
 ## Deploying Multiplayer Worker (Cloudflare Free Plan)
 

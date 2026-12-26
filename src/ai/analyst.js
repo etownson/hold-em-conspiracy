@@ -426,7 +426,6 @@ export function buildAnalystContext({
       id: p.id,
       name: p.name,
       title: p.title || '',
-      netWorthLabel: p.netWorthLabel || '',
       seatIndex: i,
       position: posMap.get(i) || '?',
       stack: p.stack,

@@ -455,7 +455,6 @@ export function openLLMSettingsModal(currentSettings, { sampleOpponent = null, o
           const speaker = sampleOpponent || {
             name: 'Preston Sterling III',
             title: 'Leveraged Buyout Heir',
-            netWorthLabel: '$1.9B',
             traits: ['yacht_victimhood', 'old_money_snob'],
             banterIntensity: 'pointed',
             bio: 'Fourth-generation Greenwich legacy who calls critics of tax loopholes the modern Jacobin mob.',

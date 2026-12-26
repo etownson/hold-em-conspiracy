@@ -447,7 +447,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 105px;
+  min-width: 0;
+  max-width: 112px;
 }
 
 .seat-bounty-tag {

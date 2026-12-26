@@ -891,10 +891,10 @@ export class DashboardView {
             <div class="target-gallery-body">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <strong style="font-size:13px;">${escapeHTML(o.name)}</strong>
-                <span class="mono text-gold" style="font-size:11.5px;font-weight:700;">${escapeHTML(o.netWorthLabel)}</span>
+                ${felted ? '<span class="text-green" style="font-size:11px;font-weight:700;flex-shrink:0;">✓ FELTED</span>' : ''}
               </div>
               <div class="text-muted" style="font-size:11px;">
-                ${escapeHTML(o.title)} ${felted ? '· <span class="text-green">✓ FELTED</span>' : ''}
+                ${escapeHTML(o.title)}
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0;">
                 ${o.traits.map((tid) => `<span class="trait-pill">${escapeHTML(getTraitLabel(tid))}</span>`).join('')}

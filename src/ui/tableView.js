@@ -482,7 +482,7 @@ export class TableView {
             this.usedCashOpponentIds.add(opp.id);
             const newcomer = this.buildCashRichSeat(opp);
             this.table.seatPlayer(newcomer, slot);
-            this.handNotices.push(`${p.name} stormed off; ${newcomer.name} (${newcomer.netWorthLabel}) took the seat.`);
+            this.handNotices.push(`${p.name} stormed off; ${newcomer.name} took the seat.`);
           }
         }
       }
@@ -643,7 +643,6 @@ export class TableView {
           opponentId: speaker.opponentId,
           name: speaker.name,
           title: speaker.title,
-          netWorthLabel: speaker.netWorthLabel,
           avatarUrl: speaker.avatarUrl,
           banterIntensity: speaker.banterIntensity,
           text,
@@ -1048,14 +1047,13 @@ export class TableView {
 
     showModal({
       title: escapeHTML(player.name),
-      subtitle: `${escapeHTML(player.title)} · Net Worth ${escapeHTML(player.netWorthLabel)} · Stack ${formatTableAmount(player.stack, { isCash: this.isCash, showBB: isBB, bigBlind: this.table.bigBlind })}`,
+      subtitle: `${escapeHTML(player.title)} · Stack ${formatTableAmount(player.stack, { isCash: this.isCash, showBB: isBB, bigBlind: this.table.bigBlind })}`,
       bodyHTML: `
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;gap:14px;align-items:center;">
             <img src="${escapeHTML(player.avatarUrl)}" alt="${escapeHTML(player.name)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;" />
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <span class="badge badge-gold">${escapeHTML(player.netWorthLabel)}</span>
                 <span class="intensity-pill intensity-${player.banterIntensity}">Banter: ${escapeHTML(player.banterIntensity)}</span>
                 ${this.isBounty && player.bountyAmount ? `<span class="badge badge-bounty">Bounty ${formatMoney(player.bountyAmount)}</span>` : ''}
               </div>
@@ -1300,9 +1298,11 @@ export class TableView {
         if (this.isBounty && p.bountyAmount) {
           subTagHTML = `<span class="seat-bounty-tag">KO ${formatMoney(p.bountyAmount, { compact: true })}</span>`;
         } else if (state.settings.showArchetypeHints && arch) {
-          subTagHTML = `<span class="seat-hud-pill" style="color:${arch.color};">${escapeHTML(arch.shortTag)} · ${escapeHTML(p.netWorthLabel)}</span>`;
+          subTagHTML = `<span class="seat-hud-pill" style="color:${arch.color};">${escapeHTML(arch.shortTag)}${read.hands ? ` · ${read.vpip}/${read.pfr}` : ''}</span>`;
+        } else if (read.hands) {
+          subTagHTML = `<span class="seat-hud-pill">${read.hands}h · ${read.vpip}/${read.pfr}</span>`;
         } else {
-          subTagHTML = `<span class="seat-hud-pill">${escapeHTML(p.netWorthLabel)}${read.hands ? ` · ${read.vpip}/${read.pfr}` : ''}</span>`;
+          subTagHTML = `<span class="seat-hud-pill">${escapeHTML(p.title)}</span>`;
         }
       }
 
@@ -1370,7 +1370,7 @@ export class TableView {
               </div>
               <div class="seat-sub-row">
                 ${subTagHTML}
-                <div style="display:flex;gap:3px;">${roles.join('')}</div>
+                <div style="display:flex;gap:3px;flex-shrink:0;">${roles.join('')}</div>
               </div>
               ${showdownLabelHTML}
             </div>
@@ -1720,7 +1720,6 @@ export class TableView {
                 <div style="min-width:0;flex:1;">
                   <div style="display:flex;justify-content:space-between;gap:6px;">
                     <strong style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(p.name)}</strong>
-                    <span class="mono text-gold" style="font-size:11.5px;">${escapeHTML(p.netWorthLabel)}</span>
                   </div>
                   <div class="text-muted" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(p.title)}</div>
                 </div>
